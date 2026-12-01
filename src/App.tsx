@@ -1,5 +1,5 @@
 import RequestCard from "./components/RequestCard.tsx";
-import {initialRequests, type RequestStatus} from "./data/requests.ts";
+import {initialRequests, type RequestStatus, type TypesSortRequest} from "./data/requests.ts";
 import "./styles/style.css"
 import AddNewRequest from "./components/AddNewRequest.tsx";
 import {useState} from "react";
@@ -10,10 +10,8 @@ function App() {
 
     // Fonction permettant d'ajouter une requête avec le nom de l'item
     function handleAddRequestItem(item: string) {
-        setRequests(prevRequests => [
-            ...prevRequests,
-            {id: prevRequests.length + 1, item, status: 'pending'},
-        ]);
+        setRequests(prevRequests =>
+            [...prevRequests, {id: prevRequests.length + 1, item, status: 'pending'},]);
     }
 
     function handleMarkStatus(id: number, status: RequestStatus) {
@@ -22,6 +20,29 @@ function App() {
                 request.id === id ? {...request, status: status} : request
             )
         );
+    }
+
+    function countPendingRequest(): number {
+        let count = 0;
+        for (const request of requests) {
+            if (request.status === 'pending') {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    function sortRequests(typeSortRequest: TypesSortRequest) {
+        switch (typeSortRequest) {
+            case "asc":
+                setRequests([...requests].sort((a, b) => a.item.localeCompare(b.item)));
+                break;
+            case "desc":
+                setRequests([...requests].sort((a, b) => b.item.localeCompare(a.item)));
+                break;
+            default :
+                setRequests(requests);
+        }
     }
 
     // Tableau des requêtes avec le filtre
@@ -40,7 +61,7 @@ function App() {
                     <section className="panel">
                         <div className="panel-head">
                             <h2>Registre des demandes</h2>
-                            <p>{pendingOnly} en attentes</p>
+                            <p>{countPendingRequest()} en attentes</p>
                         </div>
                         <div className="filter">
                             <label>En attente uniquement</label>
@@ -48,6 +69,13 @@ function App() {
                                    checked={pendingOnly}
                                    onChange={e => setPendingOnly(e.target.checked)}
                             />
+                        </div>
+                        <div className="sort-order">
+                            <label>Ordre d'affichage </label>
+                            <select onChange={event => (sortRequests(event.target.value as TypesSortRequest))}>
+                                <option value="asc">Ordre alphabétique</option>
+                                <option value="desc">Ordre inverse</option>
+                            </select>
                         </div>
 
                         <ul className="request-list">
