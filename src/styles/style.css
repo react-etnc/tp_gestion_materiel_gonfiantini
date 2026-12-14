@@ -189,3 +189,1388 @@ input:focus-visible, button:focus-visible {
 }
 .sort-order select:focus-visible { outline: 3px solid #96552a; outline-offset: 3px; }
 @media (max-width: 480px) { .sort-order { padding-inline: 15px; } }
+
+/* ===== Bouton Supprimer — mode destruction totale ===== */
+@property --spin {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.request-card .btn-delete {
+  --fill: linear-gradient(120deg, #ff4d5e, #e0263c, #8f0f20, #ff6a00, #e0263c, #ff4d5e);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 6px 6px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background:
+    var(--fill) padding-box,
+    linear-gradient(#b3122a, #6d0a18) border-box;
+  background-size: 300% 100%, 100% 100%;
+  color: #fff;
+  font-size: .82rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .4), 0 0 8px rgba(255, 200, 120, .5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .45),
+    inset 0 -3px 0 rgba(0, 0, 0, .25),
+    0 6px 16px -6px rgba(224, 38, 60, .7);
+  animation: btn-delete-heartbeat 2.4s ease-in-out infinite, btn-delete-lava 6s linear infinite;
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), filter .25s ease;
+}
+
+/* Panneau d'avertissement qui jaillit au survol */
+.request-card .btn-delete::before {
+  content: "\2620  IRR\00C9 VERSIBLE  \2620";
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 10px;
+  border: 2px solid #111;
+  border-radius: 4px;
+  background: repeating-linear-gradient(-45deg, #ffd400 0 8px, #111 8px 16px);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  text-shadow: -1px -1px 0 #111, 1px -1px 0 #111, -1px 1px 0 #111, 1px 1px 0 #111;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  transform: translate(-50%, 10px) scale(.3) rotate(-12deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .35s cubic-bezier(.34, 1.8, .64, 1), opacity .2s ease;
+}
+.request-card .btn-delete:hover::before {
+  transform: translate(-50%, 0) scale(1) rotate(-4deg);
+  opacity: 1;
+  animation: btn-delete-warn .25s steps(2) infinite .35s;
+}
+
+/* Reflet + scanlines, clippés dans la pilule */
+.btn-delete__fx {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .12) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+.btn-delete__fx::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .7), transparent);
+  transform: skewX(-20deg);
+  animation: btn-delete-shine 3.2s ease-in-out infinite;
+}
+.request-card .btn-delete:hover .btn-delete__fx::after { animation-duration: .8s; }
+
+/* Étincelles qui explosent tout autour */
+.btn-delete__sparks {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -2;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.btn-delete__sparks::before,
+.btn-delete__sparks::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+}
+.request-card .btn-delete:hover .btn-delete__sparks::before {
+  animation: btn-delete-burst-a 1s ease-out infinite;
+}
+.request-card .btn-delete:hover .btn-delete__sparks::after {
+  animation: btn-delete-burst-b 1s ease-out infinite .5s;
+}
+
+/* Survol : le bouton devient enragé */
+.request-card .btn-delete:hover {
+  background:
+    var(--fill) padding-box,
+    conic-gradient(from var(--spin), #ff2d55, #ffd400, #ff2d55, #7a0016, #ff6a00, #ff2d55) border-box;
+  background-size: 300% 100%, 100% 100%;
+  transform: translateY(-3px) scale(1.1);
+  filter: saturate(1.4) contrast(1.1);
+  animation:
+    btn-delete-rage .12s linear infinite,
+    btn-delete-spin .9s linear infinite,
+    btn-delete-lava 1.2s linear infinite,
+    btn-delete-glow .6s ease-in-out infinite alternate;
+}
+/* Clic : flash nucléaire */
+.request-card .btn-delete:active {
+  transform: translateY(1px) scale(.9);
+  filter: brightness(1.6) saturate(1.6);
+  animation: none;
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, .5),
+    0 0 0 10px rgba(255, 212, 0, .35),
+    0 0 0 22px rgba(255, 45, 85, .2),
+    0 0 90px 20px rgba(255, 80, 40, .8);
+  transition-duration: .05s;
+}
+.request-card .btn-delete:focus-visible {
+  outline: 3px solid #ffd400;
+  outline-offset: 4px;
+}
+
+/* Icône poubelle */
+.btn-delete__icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .3);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45), 0 1px 0 rgba(255, 255, 255, .2);
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), background .3s ease, color .3s ease;
+}
+.btn-delete__icon svg { width: 16px; height: 16px; overflow: visible; }
+.btn-delete__lid {
+  transform-box: view-box;
+  transform-origin: 19px 6px;
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+.request-card .btn-delete:hover .btn-delete__icon {
+  background: #111;
+  color: #ffd400;
+  box-shadow: 0 0 0 2px #ffd400, 0 0 14px #ffd400;
+  transform: scale(1.2);
+  animation: btn-delete-icon-spin .6s cubic-bezier(.34, 1.56, .64, 1);
+}
+.request-card .btn-delete:hover .btn-delete__lid {
+  animation: btn-delete-chomp .3s ease-in-out infinite alternate;
+}
+
+/* Texte glitch RGB */
+.btn-delete__label { position: relative; }
+.btn-delete__label::before,
+.btn-delete__label::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  text-shadow: none;
+  pointer-events: none;
+}
+.request-card .btn-delete:hover .btn-delete__label::before {
+  opacity: .9;
+  color: #00f0ff;
+  mix-blend-mode: screen;
+  animation: btn-delete-glitch-a .4s steps(2) infinite;
+}
+.request-card .btn-delete:hover .btn-delete__label::after {
+  opacity: .9;
+  color: #ff00c8;
+  mix-blend-mode: screen;
+  animation: btn-delete-glitch-b .35s steps(2) infinite;
+}
+
+@keyframes btn-delete-spin { to { --spin: 360deg; } }
+@keyframes btn-delete-lava { to { background-position: 300% 0, 0 0; } }
+@keyframes btn-delete-heartbeat {
+  0%, 40%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.25), 0 6px 16px -6px rgba(224,38,60,.7), 0 0 0 0 rgba(255,45,85,.5); }
+  10% { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.25), 0 6px 22px -4px rgba(224,38,60,.9), 0 0 0 5px rgba(255,45,85,.25); }
+  25% { box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.25), 0 6px 22px -4px rgba(224,38,60,.9), 0 0 0 9px rgba(255,45,85,0); }
+}
+@keyframes btn-delete-glow {
+  from { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 4px rgba(255,212,0,.2), 0 0 30px rgba(255,45,85,.6), 0 0 60px rgba(255,106,0,.3); }
+  to   { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 7px rgba(255,212,0,.35), 0 0 50px rgba(255,45,85,.9), 0 0 100px rgba(255,106,0,.55); }
+}
+@keyframes btn-delete-rage {
+  0%   { translate: 0 0; rotate: 0deg; }
+  25%  { translate: -1.5px .5px; rotate: -1.2deg; }
+  50%  { translate: 1.5px -.5px; rotate: 1.2deg; }
+  75%  { translate: -1px -.5px; rotate: -.6deg; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+@keyframes btn-delete-shine {
+  0%, 55% { left: -80%; }
+  100% { left: 140%; }
+}
+@keyframes btn-delete-warn {
+  0%   { transform: translate(-50%, 0) scale(1) rotate(-4deg); }
+  100% { transform: translate(-50%, -2px) scale(1.06) rotate(3deg); }
+}
+@keyframes btn-delete-icon-spin {
+  from { rotate: -360deg; }
+  to   { rotate: 0deg; }
+}
+@keyframes btn-delete-chomp {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to   { transform: translate(-1px, -4px) rotate(-38deg); }
+}
+@keyframes btn-delete-glitch-a {
+  0%   { transform: translate(-2px, 0); clip-path: inset(0 0 60% 0); }
+  50%  { transform: translate(2px, -1px); clip-path: inset(40% 0 20% 0); }
+  100% { transform: translate(-1px, 1px); clip-path: inset(70% 0 0 0); }
+}
+@keyframes btn-delete-glitch-b {
+  0%   { transform: translate(2px, 1px); clip-path: inset(60% 0 0 0); }
+  50%  { transform: translate(-2px, 0); clip-path: inset(0 0 50% 0); }
+  100% { transform: translate(1px, -1px); clip-path: inset(25% 0 45% 0); }
+}
+@keyframes btn-delete-burst-a {
+  0%   { opacity: 1; box-shadow: 0 0 #ffd400, 0 0 #ff2d55, 0 0 #ff6a00, 0 0 #fff, 0 0 #ffd400, 0 0 #ff2d55, 0 0 #ff6a00, 0 0 #fff; }
+  100% { opacity: 0; box-shadow: 70px -28px 0 -1px #ffd400, -72px -22px 0 -1px #ff2d55, 60px 30px 0 -1px #ff6a00, -64px 30px 0 -1px #fff, 20px -40px 0 -1px #ffd400, -24px 42px 0 -1px #ff2d55, 88px 4px 0 -1px #ff6a00, -90px 0 0 -1px #fff; }
+}
+@keyframes btn-delete-burst-b {
+  0%   { opacity: 1; box-shadow: 0 0 #fff, 0 0 #ffd400, 0 0 #ff2d55, 0 0 #ff6a00, 0 0 #fff, 0 0 #ffd400; }
+  100% { opacity: 0; box-shadow: 46px -38px 0 -1px #fff, -50px -36px 0 -1px #ffd400, 44px 40px 0 -1px #ff2d55, -40px 38px 0 -1px #ff6a00, 100px -12px 0 -1px #fff, -100px 14px 0 -1px #ffd400; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .request-card .btn-delete,
+  .request-card .btn-delete::before,
+  .btn-delete__fx::after,
+  .btn-delete__sparks::before,
+  .btn-delete__sparks::after,
+  .btn-delete__icon,
+  .btn-delete__lid,
+  .btn-delete__label::before,
+  .btn-delete__label::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 480px) {
+  .request-card .btn-delete { justify-content: center; }
+}
+
+/* =====================================================================
+   NIVEAU 2 — Le bouton contamine toute la page
+   ===================================================================== */
+
+/* Le curseur devient un viseur */
+.request-card .btn-delete { cursor: crosshair; }
+
+/* Au repos : un tic nerveux de temps en temps, comme s'il était possédé */
+.request-card .btn-delete {
+  animation:
+    btn-delete-heartbeat 2.4s ease-in-out infinite,
+    btn-delete-lava 6s linear infinite,
+    btn-delete-twitch 4.7s steps(1) infinite;
+}
+
+/* Le panneau change de message en boucle */
+.request-card .btn-delete:hover::before {
+  animation:
+    btn-delete-warn .25s steps(2) infinite .35s,
+    btn-delete-messages 2.4s steps(1) infinite;
+}
+
+/* Du sang qui coule sous le bouton */
+.btn-delete__drips {
+  position: absolute;
+  top: calc(100% - 4px);
+  left: 0;
+  right: 0;
+  height: 0;
+  pointer-events: none;
+}
+.btn-delete__drips::before,
+.btn-delete__drips::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 0;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(#8f0f20, #c0122b);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, .25);
+}
+.btn-delete__drips::before { left: 30%; }
+.btn-delete__drips::after { left: 68%; width: 4px; }
+.request-card .btn-delete:hover .btn-delete__drips::before {
+  animation: btn-delete-drip 1.6s cubic-bezier(.55, 0, .9, .5) infinite;
+}
+.request-card .btn-delete:hover .btn-delete__drips::after {
+  animation: btn-delete-drip 2.1s cubic-bezier(.55, 0, .9, .5) infinite .7s;
+}
+
+/* --- Toute la page passe en alerte rouge --- */
+html:has(.request-card .btn-delete:hover) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .08) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 35%, rgba(120, 0, 15, .55) 80%, rgba(40, 0, 5, .9) 100%);
+  animation: btn-delete-alarm .9s ease-in-out infinite;
+}
+html:has(.request-card .btn-delete:hover) body::after {
+  content: "\26A0  ALERTE \2014  DESTRUCTION IMM\00C9 DIATE \2014  AUCUN RETOUR POSSIBLE \2014  \26A0  ALERTE \2014  DESTRUCTION IMM\00C9 DIATE \2014  AUCUN RETOUR POSSIBLE \2014  \26A0  ALERTE \2014  DESTRUCTION IMM\00C9 DIATE \2014  AUCUN RETOUR POSSIBLE \2014 ";
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: max-content;
+  padding: 8px 0;
+  border-bottom: 3px solid #111;
+  background: repeating-linear-gradient(-45deg, #ffd400 0 14px, #111 14px 28px);
+  color: #fff;
+  font-weight: 900;
+  font-size: .9rem;
+  letter-spacing: .2em;
+  white-space: nowrap;
+  text-shadow: -2px -2px 0 #111, 2px -2px 0 #111, -2px 2px 0 #111, 2px 2px 0 #111, 0 0 12px #ff2d55;
+  pointer-events: none;
+  animation: btn-delete-marquee 6s linear infinite, btn-delete-banner-in .3s cubic-bezier(.34, 1.8, .64, 1);
+}
+
+/* L'écran tremble et se dédouble en rouge/cyan */
+html:has(.request-card .btn-delete:hover) main {
+  animation: btn-delete-quake .18s linear infinite;
+  filter:
+    drop-shadow(3px 0 0 rgba(255, 0, 60, .45))
+    drop-shadow(-3px 0 0 rgba(0, 240, 255, .35))
+    contrast(1.15);
+}
+
+/* Les autres demandes s'éteignent, comme si elles avaient peur */
+.request-list:has(.btn-delete:hover) > li:not(:has(.btn-delete:hover)) {
+  opacity: .55;
+  filter: grayscale(1) blur(.8px);
+}
+
+/* --- La carte visée : verrouillage de cible --- */
+.request-card { position: relative; transition: background .2s ease; }
+.request-card:has(.btn-delete:hover) {
+  z-index: 2;
+  background: #2a0006;
+  color: #ffd6d6;
+  animation: btn-delete-card-flash .45s steps(2) infinite;
+}
+/* Coins de viseur qui se referment sur la carte */
+.request-card:has(.btn-delete:hover)::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  --c: #ff2d55;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 22px 3px,
+    linear-gradient(var(--c), var(--c)) top left / 3px 22px,
+    linear-gradient(var(--c), var(--c)) top right / 22px 3px,
+    linear-gradient(var(--c), var(--c)) top right / 3px 22px,
+    linear-gradient(var(--c), var(--c)) bottom left / 22px 3px,
+    linear-gradient(var(--c), var(--c)) bottom left / 3px 22px,
+    linear-gradient(var(--c), var(--c)) bottom right / 22px 3px,
+    linear-gradient(var(--c), var(--c)) bottom right / 3px 22px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 6px #ff2d55);
+  animation: btn-delete-lock .5s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.request-card:has(.btn-delete:hover)::after {
+  content: "CIBLE VERROUILL\00C9 E";
+  position: absolute;
+  top: 6px;
+  right: 30px;
+  padding: 1px 6px;
+  background: #ff2d55;
+  color: #fff;
+  font: 900 .62rem/1.4 ui-monospace, Consolas, monospace;
+  letter-spacing: .2em;
+  pointer-events: none;
+  animation: btn-delete-blink .4s steps(1) infinite;
+}
+/* Le nom du matériel se fait barrer et bugge */
+.request-card:has(.btn-delete:hover) h3 {
+  color: #fff;
+  text-decoration: line-through 3px #ff2d55;
+  animation: btn-delete-doomed .3s steps(2) infinite;
+}
+.request-card:has(.btn-delete:hover) .ticket-id {
+  animation: btn-delete-rage .1s linear infinite;
+}
+
+/* --- Keyframes du niveau 2 --- */
+@keyframes btn-delete-twitch {
+  0%, 91%, 100% { translate: 0 0; rotate: 0deg; filter: none; }
+  92% { translate: 3px -1px; rotate: 4deg; filter: hue-rotate(60deg) invert(.15); }
+  93% { translate: -4px 1px; rotate: -5deg; filter: none; }
+  94% { translate: 2px 0; rotate: 2deg; filter: invert(1); }
+  95% { translate: 0 0; rotate: 0deg; filter: none; }
+}
+@keyframes btn-delete-messages {
+  0%   { content: "\2620  IRR\00C9 VERSIBLE  \2620"; }
+  25%  { content: "T'ES VRAIMENT S\00DB R ?"; }
+  50%  { content: "AUCUN RETOUR POSSIBLE"; }
+  75%  { content: "\2620  ADIEU\2026  \2620"; }
+}
+@keyframes btn-delete-drip {
+  0%   { height: 0; top: 0; opacity: 1; }
+  60%  { height: 22px; top: 0; opacity: 1; }
+  100% { height: 8px; top: 70px; opacity: 0; }
+}
+@keyframes btn-delete-alarm {
+  0%, 100% { opacity: .65; }
+  50% { opacity: 1; background-color: rgba(255, 0, 30, .12); }
+}
+@keyframes btn-delete-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-33.333%); }
+}
+@keyframes btn-delete-banner-in {
+  from { translate: 0 -100%; }
+  to { translate: 0 0; }
+}
+@keyframes btn-delete-quake {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(-2px, 1px) rotate(-.15deg); }
+  50%  { transform: translate(2px, -1px) rotate(.15deg); }
+  75%  { transform: translate(-1px, -1px) rotate(-.08deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes btn-delete-card-flash {
+  0%   { background: #2a0006; }
+  100% { background: #5c000f; }
+}
+@keyframes btn-delete-lock {
+  from { inset: -40px; opacity: 0; }
+  to   { inset: 4px; opacity: 1; }
+}
+@keyframes btn-delete-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes btn-delete-doomed {
+  0%   { transform: translate(0, 0) skewX(0deg); text-shadow: 2px 0 #00f0ff, -2px 0 #ff00c8; }
+  100% { transform: translate(1px, -1px) skewX(-8deg); text-shadow: -3px 0 #00f0ff, 3px 0 #ff00c8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-delete__drips::before,
+  .btn-delete__drips::after,
+  html:has(.request-card .btn-delete:hover) body::before,
+  html:has(.request-card .btn-delete:hover) body::after,
+  html:has(.request-card .btn-delete:hover) main,
+  .request-card:has(.btn-delete:hover),
+  .request-card:has(.btn-delete:hover)::before,
+  .request-card:has(.btn-delete:hover)::after,
+  .request-card:has(.btn-delete:hover) h3,
+  .request-card:has(.btn-delete:hover) .ticket-id { animation: none !important; }
+}
+
+/* =====================================================================
+   NIVEAU 3 — Effondrement : le site se disloque
+   Chaque bloc tremble à son propre rythme (transform) et s'affaisse
+   progressivement (translate / rotate), comme si ses fixations lâchaient.
+   La carte survolée bouge peu, pour que le bouton reste sous le curseur.
+   ===================================================================== */
+
+/* Retour en place en douceur quand on quitte le bouton */
+.page-head, .page-head h1, .panel, .panel-head, .filter, .sort-order,
+.request-list > li, .entry label, .entry input, .entry button, .entry p {
+  transition: translate .7s cubic-bezier(.34, 1.56, .64, 1), rotate .7s cubic-bezier(.34, 1.56, .64, 1),
+              opacity .3s ease, filter .3s ease;
+}
+
+/* Le séisme global, plus fort, avec des répliques */
+html:has(.request-card .btn-delete:hover) main {
+  position: relative;
+  animation: btn-delete-earthquake .5s linear infinite;
+}
+
+/* Des fissures se propagent sur tout l'écran */
+html:has(.request-card .btn-delete:hover) main::after {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  z-index: 50;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linejoin='bevel'%3E%3Cpath stroke='%23fff' stroke-width='2.6' stroke-opacity='.5' d='M201 141L171 91L151 41L121 1M201 141L261 101L301 61L361 21L401 11M201 141L241 191L231 241L261 301M201 141L141 171L81 161L1 201M201 141L181 201L121 261L91 301M171 91L121 101M261 101L281 141L341 151M241 191L301 221M141 171L131 221'/%3E%3Cpath stroke='%23110005' stroke-width='1.4' d='M200 140L170 90L150 40L120 0M200 140L260 100L300 60L360 20L400 10M200 140L240 190L230 240L260 300M200 140L140 170L80 160L0 200M200 140L180 200L120 260L90 300M170 90L120 100M260 100L280 140L340 150M240 190L300 220M140 170L130 220'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  clip-path: circle(0% at 50% 47%);
+  animation: btn-delete-crack 1.4s steps(5) forwards;
+}
+
+/* En-tête : il se décroche et penche */
+html:has(.request-card .btn-delete:hover) .page-head {
+  translate: 0 10px;
+  rotate: -2.5deg;
+  animation: btn-delete-shake-hard .09s linear infinite;
+}
+html:has(.request-card .btn-delete:hover) .page-head h1 {
+  translate: 14px 4px;
+  rotate: 3deg;
+  text-shadow: 4px 0 #ff2d55, -4px 0 #00f0ff;
+  animation: btn-delete-doomed .2s steps(2) infinite;
+}
+
+/* Panneau du formulaire : il s'effondre sur le côté */
+html:has(.request-card .btn-delete:hover) .panel:not(:has(.btn-delete:hover)) {
+  translate: 10px 22px;
+  rotate: 3.5deg;
+  animation: btn-delete-shake-hard .11s linear infinite;
+}
+html:has(.request-card .btn-delete:hover) .entry label { translate: -6px 4px; rotate: -4deg; }
+html:has(.request-card .btn-delete:hover) .entry input { translate: 8px 12px; rotate: 6deg; }
+html:has(.request-card .btn-delete:hover) .entry button { translate: -10px 26px; rotate: -12deg; }
+html:has(.request-card .btn-delete:hover) .entry p { translate: 4px 8px; rotate: 3deg; }
+
+/* Panneau des demandes : l'en-tête et les filtres se descellent */
+html:has(.request-card .btn-delete:hover) .panel-head {
+  translate: -6px -4px;
+  rotate: -1.8deg;
+  animation: btn-delete-shake-mid .1s linear infinite;
+}
+html:has(.request-card .btn-delete:hover) .filter {
+  translate: 12px 2px;
+  rotate: 1.4deg;
+  animation: btn-delete-shake-mid .13s linear infinite reverse;
+}
+html:has(.request-card .btn-delete:hover) .sort-order {
+  translate: -8px 6px;
+  rotate: -2.2deg;
+  animation: btn-delete-shake-mid .08s linear infinite;
+}
+
+/* Les autres demandes se décrochent chacune de travers */
+.request-list:has(.btn-delete:hover) > li:not(:has(.btn-delete:hover)) {
+  animation: btn-delete-shake-hard .1s linear infinite;
+}
+.request-list:has(.btn-delete:hover) > li:nth-child(odd):not(:has(.btn-delete:hover)) {
+  translate: 18px 6px;
+  rotate: 2.5deg;
+}
+.request-list:has(.btn-delete:hover) > li:nth-child(even):not(:has(.btn-delete:hover)) {
+  translate: -16px 10px;
+  rotate: -3deg;
+  animation-duration: .13s;
+}
+.request-list:has(.btn-delete:hover) > li:nth-child(3n):not(:has(.btn-delete:hover)) {
+  translate: 6px 18px;
+  rotate: 5deg;
+  animation-duration: .08s;
+}
+
+@keyframes btn-delete-earthquake {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  10%  { transform: translate(-4px, 2px) rotate(-.4deg); }
+  20%  { transform: translate(4px, -3px) rotate(.4deg); }
+  30%  { transform: translate(-3px, -2px) rotate(-.25deg); }
+  40%  { transform: translate(3px, 3px) rotate(.3deg); }
+  50%  { transform: translate(-5px, 1px) rotate(-.5deg); }
+  60%  { transform: translate(5px, -2px) rotate(.5deg); }
+  70%  { transform: translate(-2px, 4px) rotate(-.2deg); }
+  80%  { transform: translate(2px, -4px) rotate(.25deg); }
+  90%  { transform: translate(-1px, 2px) rotate(-.1deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes btn-delete-shake-hard {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(-7px, 3px) rotate(-1.6deg); }
+  50%  { transform: translate(6px, -4px) rotate(1.4deg); }
+  75%  { transform: translate(-4px, -3px) rotate(-.9deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes btn-delete-shake-mid {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  33%  { transform: translate(4px, -2px) rotate(.9deg); }
+  66%  { transform: translate(-4px, 2px) rotate(-.9deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes btn-delete-crack {
+  from { clip-path: circle(0% at 50% 47%); }
+  to   { clip-path: circle(80% at 50% 47%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.request-card .btn-delete:hover) main::after { animation: none !important; clip-path: none; }
+  html:has(.request-card .btn-delete:hover) .page-head,
+  html:has(.request-card .btn-delete:hover) .page-head h1,
+  html:has(.request-card .btn-delete:hover) .panel,
+  html:has(.request-card .btn-delete:hover) .panel-head,
+  html:has(.request-card .btn-delete:hover) .filter,
+  html:has(.request-card .btn-delete:hover) .sort-order,
+  .request-list:has(.btn-delete:hover) > li { animation: none !important; transition: none !important; }
+}
+
+/* =====================================================================
+   NIVEAU 4 — APOCALYPSE : tout l'écran, bords compris
+   ===================================================================== */
+
+/* Le ciel s'embrase : tout le fond de la page devient un brasier */
+html:has(.request-card .btn-delete:hover) {
+  background:
+    radial-gradient(ellipse at 50% 120%, #ffb020 0%, #ff4d00 18%, #8f0f20 42%, #1a0003 75%, #000 100%) fixed;
+  background-size: 100% 140%;
+  animation: btn-delete-inferno 1.1s ease-in-out infinite alternate;
+}
+
+/* Pluie de météores + braises qui montent, sur tout l'écran */
+html:has(.request-card .btn-delete:hover)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  background:
+    /* météores : une courte traînée dans le coin de chaque tuile */
+    linear-gradient(225deg, transparent 0 84%, rgba(255, 240, 180, .95) 86%, rgba(255, 80, 0, .7) 88%, transparent 90%) 0 0 / 230px 230px,
+    linear-gradient(225deg, transparent 0 86%, rgba(255, 220, 120, .9) 88%, rgba(255, 50, 0, .6) 89.5%, transparent 91%) 70px 40px / 170px 170px,
+    linear-gradient(225deg, transparent 0 82%, rgba(255, 200, 80, .9) 85%, rgba(255, 30, 0, .6) 87%, transparent 90%) 120px 90px / 310px 310px,
+    /* braises */
+    radial-gradient(circle, #ffd400 0 2px, transparent 3px) 0 0 / 97px 113px,
+    radial-gradient(circle, #ff6a00 0 1.5px, transparent 2.5px) 30px 50px / 71px 89px,
+    radial-gradient(circle, #ff2d55 0 2px, transparent 3px) 60px 20px / 131px 79px;
+  animation: btn-delete-meteors 1.2s linear infinite;
+}
+
+/* Éclairs : l'écran entier s'inverse brièvement (2 flashs max par seconde) */
+html:has(.request-card .btn-delete:hover)::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  background: #fff;
+  mix-blend-mode: difference;
+  opacity: 0;
+  animation: btn-delete-lightning 2.6s steps(1) infinite .4s;
+}
+
+/* Texte géant qui pulse derrière tout */
+html:has(.request-card .btn-delete:hover) body::before {
+  content: "C'EST LA FIN";
+  display: grid;
+  place-items: center;
+  color: rgba(255, 30, 50, .16);
+  font: 900 17vw/1 Impact, "Arial Black", sans-serif;
+  letter-spacing: -.02em;
+  text-align: center;
+  -webkit-text-stroke: 2px rgba(255, 210, 0, .25);
+  animation: btn-delete-alarm .9s ease-in-out infinite, btn-delete-giant 3s ease-in-out infinite;
+}
+
+/* Les panneaux brûlent : bords calcinés et lueur de feu */
+html:has(.request-card .btn-delete:hover) .panel,
+html:has(.request-card .btn-delete:hover) .page-head {
+  border-color: #1a0003;
+  box-shadow:
+    0 0 0 2px #1a0003,
+    0 0 25px 6px rgba(255, 90, 0, .75),
+    0 0 70px 12px rgba(255, 30, 0, .45),
+    inset 0 0 30px rgba(255, 60, 0, .35);
+}
+html:has(.request-card .btn-delete:hover) .panel {
+  background:
+    radial-gradient(ellipse at 50% 110%, rgba(255, 80, 0, .25), transparent 60%),
+    var(--paper);
+}
+
+/* Le séisme global monte encore d'un cran, avec de grosses répliques */
+html:has(.request-card .btn-delete:hover) main {
+  animation: btn-delete-earthquake .45s linear infinite, btn-delete-aftershock 1.7s linear infinite;
+}
+
+@keyframes btn-delete-inferno {
+  from { background-position: 50% 100%; filter: none; }
+  to   { background-position: 50% 80%; }
+}
+/* Météores : descente en diagonale d'une tuile pile. Braises : montée d'une tuile pile. Boucle sans saut. */
+@keyframes btn-delete-meteors {
+  from { background-position: 0 0, 70px 40px, 120px 90px, 0 0, 30px 50px, 60px 20px; }
+  to   { background-position: -230px 230px, -100px 210px, -190px 400px, 0 -113px, 30px -39px, 60px -59px; }
+}
+@keyframes btn-delete-lightning {
+  0%   { opacity: 0; }
+  40%  { opacity: .9; }
+  43%  { opacity: 0; }
+  52%  { opacity: .6; }
+  55%  { opacity: 0; }
+}
+@keyframes btn-delete-giant {
+  0%, 100% { transform: scale(1) rotate(-4deg); }
+  50%      { transform: scale(1.12) rotate(3deg); }
+}
+/* Grosse réplique ponctuelle, en plus du tremblement continu */
+@keyframes btn-delete-aftershock {
+  0%, 70%, 100% { translate: 0 0; }
+  72% { translate: -9px 5px; }
+  74% { translate: 8px -6px; }
+  76% { translate: -6px -3px; }
+  78% { translate: 4px 4px; }
+  80% { translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.request-card .btn-delete:hover),
+  html:has(.request-card .btn-delete:hover)::before,
+  html:has(.request-card .btn-delete:hover) body::before { animation: none !important; }
+  /* Pas d'éclairs du tout dans ce mode */
+  html:has(.request-card .btn-delete:hover)::after { display: none; }
+}
+
+/* =====================================================================
+   NIVEAU 5 — AUTODESTRUCTION (spécial David)
+   Compte à rebours, puis la page tombe en morceaux, un bloc après
+   l'autre. À la fin, seule la carte visée flotte dans le vide.
+   ===================================================================== */
+
+/* Pas de barre de défilement qui saute quand les débris sortent de l'écran */
+html:has(.request-card .btn-delete:hover) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Curseur tête de mort */
+.request-card .btn-delete {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Ctext x='2' y='29' font-size='28'%3E%F0%9F%92%80%3C/text%3E%3C/svg%3E") 18 18, crosshair;
+}
+
+/* Compte à rebours géant : 3… 2… 1… puis le verdict */
+html:has(.request-card .btn-delete:hover) body::before {
+  animation:
+    btn-delete-alarm .9s ease-in-out infinite,
+    btn-delete-giant 3s ease-in-out infinite,
+    btn-delete-countdown 3.2s steps(1) forwards;
+}
+
+/* --- L'effondrement, bloc par bloc --- */
+html:has(.request-card .btn-delete:hover) .page-head {
+  animation:
+    btn-delete-shake-hard .09s linear infinite,
+    btn-delete-fall-left 1.1s cubic-bezier(.55, 0, 1, .45) 2.4s forwards;
+}
+html:has(.request-card .btn-delete:hover) .panel:not(:has(.btn-delete:hover)) {
+  animation:
+    btn-delete-shake-hard .11s linear infinite,
+    btn-delete-fall-right 1.2s cubic-bezier(.55, 0, 1, .45) 2.7s forwards;
+}
+html:has(.request-card .btn-delete:hover) .panel-head {
+  animation:
+    btn-delete-shake-mid .1s linear infinite,
+    btn-delete-fall-left 1s cubic-bezier(.55, 0, 1, .45) 3s forwards;
+}
+html:has(.request-card .btn-delete:hover) .filter {
+  animation:
+    btn-delete-shake-mid .13s linear infinite reverse,
+    btn-delete-fall-right 1s cubic-bezier(.55, 0, 1, .45) 3.2s forwards;
+}
+html:has(.request-card .btn-delete:hover) .sort-order {
+  animation:
+    btn-delete-shake-mid .08s linear infinite,
+    btn-delete-fall-left 1s cubic-bezier(.55, 0, 1, .45) 3.4s forwards;
+}
+.request-list:has(.btn-delete:hover) > li:nth-child(odd):not(:has(.btn-delete:hover)) {
+  animation:
+    btn-delete-shake-hard .1s linear infinite,
+    btn-delete-fall-right 1s cubic-bezier(.55, 0, 1, .45) 3.6s forwards;
+}
+.request-list:has(.btn-delete:hover) > li:nth-child(even):not(:has(.btn-delete:hover)) {
+  animation:
+    btn-delete-shake-hard .13s linear infinite,
+    btn-delete-fall-left 1s cubic-bezier(.55, 0, 1, .45) 3.9s forwards;
+}
+.request-list:has(.btn-delete:hover) > li:nth-child(3n):not(:has(.btn-delete:hover)) {
+  animation:
+    btn-delete-shake-hard .08s linear infinite,
+    btn-delete-fall-right 1s cubic-bezier(.55, 0, 1, .45) 4.2s forwards;
+}
+
+/* Le panneau qui contient la cible se désintègre (sans bouger, pour garder le bouton sous le curseur) */
+html:has(.request-card .btn-delete:hover) .panel:has(.btn-delete:hover) {
+  animation: btn-delete-disintegrate 1s ease-in 4s forwards;
+}
+.request-list:has(.btn-delete:hover) > li + li { border-top-color: transparent; }
+
+/* La dernière survivante : elle lévite, entourée d'énergie */
+html:has(.request-card .btn-delete:hover) .request-card:has(.btn-delete:hover) {
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 2px #ff2d55,
+    0 0 30px 8px rgba(255, 45, 85, .8),
+    0 0 90px 30px rgba(255, 120, 0, .5);
+}
+
+/* Clic : flash blanc d'explosion nucléaire sur tout l'écran */
+html:has(.request-card .btn-delete:active)::after {
+  animation: none;
+  opacity: 1;
+  background: radial-gradient(circle at center, #fff 0%, #fff6c0 35%, #ffb020 60%, rgba(255, 60, 0, .85) 100%);
+  mix-blend-mode: normal;
+}
+
+@keyframes btn-delete-countdown {
+  0%   { content: "3"; font-size: 45vw; }
+  25%  { content: "2"; font-size: 45vw; }
+  50%  { content: "1"; font-size: 45vw; }
+  75%, 100% { content: "C'EST LA FIN"; font-size: 17vw; }
+}
+@keyframes btn-delete-fall-left {
+  to { translate: -25vw 140vh; rotate: -75deg; opacity: .6; }
+}
+@keyframes btn-delete-fall-right {
+  to { translate: 25vw 140vh; rotate: 80deg; opacity: .6; }
+}
+@keyframes btn-delete-disintegrate {
+  to {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.request-card .btn-delete:hover) .page-head,
+  html:has(.request-card .btn-delete:hover) .panel,
+  html:has(.request-card .btn-delete:hover) .panel-head,
+  html:has(.request-card .btn-delete:hover) .filter,
+  html:has(.request-card .btn-delete:hover) .sort-order,
+  .request-list:has(.btn-delete:hover) > li { animation: none !important; }
+}
+
+/* #####################################################################
+   BOUTON DUPLIQUER — PROTOCOLE DE CLONAGE HORS DE CONTRÔLE
+   Même démesure que Supprimer, version biohazard vert toxique / cyan :
+   au lieu de s'effondrer, la page se multiplie à l'infini.
+   ##################################################################### */
+
+.request-card .btn-dup {
+  --fill: linear-gradient(120deg, #00ffa3, #00c2ff, #0a8f74, #7cff00, #00c2ff, #00ffa3);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 6px 6px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background:
+    var(--fill) padding-box,
+    linear-gradient(#007a5e, #003b40) border-box;
+  background-size: 300% 100%, 100% 100%;
+  color: #00261f;
+  font-size: .82rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .6),
+    inset 0 -3px 0 rgba(0, 0, 0, .2),
+    0 6px 16px -6px rgba(0, 255, 163, .8);
+  cursor: copy;
+  animation:
+    btn-dup-mitosis 2.4s ease-in-out infinite,
+    btn-delete-lava 6s linear infinite,
+    btn-dup-twitch 5.3s steps(1) infinite;
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), filter .25s ease;
+}
+
+/* Panneau biohazard qui change de message */
+.request-card .btn-dup::before {
+  content: "\2623  CLONAGE INSTABLE  \2623";
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 10px;
+  border: 2px solid #001a14;
+  border-radius: 4px;
+  background: repeating-linear-gradient(-45deg, #7cff00 0 8px, #001a14 8px 16px);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  text-shadow: -1px -1px 0 #001a14, 1px -1px 0 #001a14, -1px 1px 0 #001a14, 1px 1px 0 #001a14;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35), 0 0 18px rgba(124, 255, 0, .5);
+  transform: translate(-50%, 10px) scale(.3) rotate(12deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .35s cubic-bezier(.34, 1.8, .64, 1), opacity .2s ease;
+}
+.request-card .btn-dup:hover::before {
+  transform: translate(-50%, 0) scale(1) rotate(4deg);
+  opacity: 1;
+  animation:
+    btn-dup-warn .25s steps(2) infinite .35s,
+    btn-dup-messages 2.4s steps(1) infinite;
+}
+
+/* Reflet + scanlines */
+.btn-dup__fx {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  background: repeating-linear-gradient(0deg, rgba(0, 40, 30, .12) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+.btn-dup__fx::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .8), transparent);
+  transform: skewX(-20deg);
+  animation: btn-delete-shine 3.2s ease-in-out infinite;
+}
+.request-card .btn-dup:hover .btn-dup__fx::after { animation-duration: .8s; }
+
+/* Copies fantômes du bouton qui s'en détachent */
+.btn-dup__clones {
+  position: absolute;
+  inset: -2px;
+  z-index: -2;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.btn-dup__clones::before,
+.btn-dup__clones::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid #00ffa3;
+  border-radius: inherit;
+  background: rgba(0, 255, 163, .18);
+  box-shadow: 0 0 14px rgba(0, 255, 163, .7);
+  opacity: 0;
+}
+.request-card .btn-dup:hover .btn-dup__clones::before {
+  animation: btn-dup-clone-a .9s ease-out infinite;
+}
+.request-card .btn-dup:hover .btn-dup__clones::after {
+  border-color: #00c2ff;
+  background: rgba(0, 194, 255, .18);
+  box-shadow: 0 0 14px rgba(0, 194, 255, .7);
+  animation: btn-dup-clone-b .9s ease-out infinite .45s;
+}
+
+/* Survol : le bouton entre en division cellulaire */
+.request-card .btn-dup:hover {
+  background:
+    var(--fill) padding-box,
+    conic-gradient(from var(--spin), #00ffa3, #7cff00, #00c2ff, #003b40, #00ffa3) border-box;
+  background-size: 300% 100%, 100% 100%;
+  transform: translateY(-3px) scale(1.08);
+  filter: saturate(1.4) contrast(1.1);
+  animation:
+    btn-dup-jelly .5s ease-in-out infinite,
+    btn-delete-spin .9s linear infinite,
+    btn-delete-lava 1.2s linear infinite,
+    btn-dup-glow .6s ease-in-out infinite alternate;
+}
+.request-card .btn-dup:active {
+  transform: translateY(1px) scale(.9);
+  filter: brightness(1.5) saturate(1.6);
+  animation: none;
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, .4),
+    0 0 0 10px rgba(124, 255, 0, .35),
+    0 0 0 22px rgba(0, 194, 255, .2),
+    0 0 90px 20px rgba(0, 255, 163, .8);
+  transition-duration: .05s;
+}
+.request-card .btn-dup:focus-visible {
+  outline: 3px solid #7cff00;
+  outline-offset: 4px;
+}
+
+/* Icône : les deux feuilles se séparent en boucle */
+.btn-dup__icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0, 40, 30, .25);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35), 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), background .3s ease, color .3s ease;
+}
+.btn-dup__icon svg { width: 16px; height: 16px; overflow: visible; }
+.btn-dup__back, .btn-dup__front { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.request-card .btn-dup:hover .btn-dup__icon {
+  background: #001a14;
+  color: #7cff00;
+  box-shadow: 0 0 0 2px #7cff00, 0 0 14px #7cff00;
+  transform: scale(1.2);
+  animation: btn-delete-icon-spin .6s cubic-bezier(.34, 1.56, .64, 1);
+}
+.request-card .btn-dup:hover .btn-dup__back { animation: btn-dup-split-back .35s ease-in-out infinite alternate; }
+.request-card .btn-dup:hover .btn-dup__front { animation: btn-dup-split-front .35s ease-in-out infinite alternate; }
+
+/* Texte : il se démultiplie en échos */
+.btn-dup__label { position: relative; }
+.btn-dup__label::before,
+.btn-dup__label::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  text-shadow: none;
+  pointer-events: none;
+}
+.request-card .btn-dup:hover .btn-dup__label {
+  animation: btn-dup-text-echo .6s steps(4) infinite;
+}
+.request-card .btn-dup:hover .btn-dup__label::before {
+  opacity: .8;
+  color: #00c2ff;
+  animation: btn-dup-ghost-a .3s steps(2) infinite;
+}
+.request-card .btn-dup:hover .btn-dup__label::after {
+  opacity: .8;
+  color: #f0fff8;
+  animation: btn-dup-ghost-b .4s steps(2) infinite;
+}
+
+/* ---------- La page entière entre en clonage ---------- */
+
+html:has(.request-card .btn-dup:hover) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  background:
+    linear-gradient(rgba(0, 255, 163, .14) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(0, 255, 163, .14) 1px, transparent 1px) 0 0 / 40px 40px,
+    radial-gradient(ellipse at 50% 50%, #00473a 0%, #001a14 55%, #000 100%) fixed;
+  animation: btn-dup-grid 1s linear infinite;
+}
+
+/* Pluie de code vert sur tout l'écran */
+html:has(.request-card .btn-dup:hover)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 0 55%, rgba(0, 255, 163, .55) 96%, #e0fff4 100%) 0 0 / 23px 170px,
+    linear-gradient(180deg, transparent 0 65%, rgba(124, 255, 0, .45) 97%, #f4ffe0 100%) 9px 60px / 31px 230px,
+    linear-gradient(180deg, transparent 0 70%, rgba(0, 194, 255, .45) 97%, #e0f8ff 100%) 17px 30px / 41px 310px;
+  mask: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 23px);
+  animation: btn-dup-rain 1s linear infinite;
+}
+
+/* Flashs de contamination (2 max par cycle) */
+html:has(.request-card .btn-dup:hover)::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  background: #00ffa3;
+  mix-blend-mode: difference;
+  opacity: 0;
+  animation: btn-delete-lightning 3.1s steps(1) infinite .6s;
+}
+
+/* Vignette verte + compte à rebours de multiplication */
+html:has(.request-card .btn-dup:hover) body::before {
+  content: "\00D7 2";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .1) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 35%, rgba(0, 90, 60, .5) 80%, rgba(0, 20, 12, .9) 100%);
+  color: rgba(0, 255, 163, .16);
+  font: 900 17vw/1 Impact, "Arial Black", sans-serif;
+  text-align: center;
+  -webkit-text-stroke: 2px rgba(124, 255, 0, .3);
+  animation:
+    btn-delete-alarm .9s ease-in-out infinite,
+    btn-delete-giant 3s ease-in-out infinite,
+    btn-dup-countdown 3.2s steps(1) forwards;
+}
+
+/* Bannière d'alerte biologique */
+html:has(.request-card .btn-dup:hover) body::after {
+  content: "\2623  ALERTE BIOLOGIQUE \2014  CLONAGE HORS DE CONTR\00D4 LE \2014  ILS SE MULTIPLIENT \2014  \2623  ALERTE BIOLOGIQUE \2014  CLONAGE HORS DE CONTR\00D4 LE \2014  ILS SE MULTIPLIENT \2014  \2623  ALERTE BIOLOGIQUE \2014  CLONAGE HORS DE CONTR\00D4 LE \2014  ILS SE MULTIPLIENT \2014 ";
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: max-content;
+  padding: 8px 0;
+  border-bottom: 3px solid #001a14;
+  background: repeating-linear-gradient(-45deg, #7cff00 0 14px, #001a14 14px 28px);
+  color: #fff;
+  font-weight: 900;
+  font-size: .9rem;
+  letter-spacing: .2em;
+  white-space: nowrap;
+  text-shadow: -2px -2px 0 #001a14, 2px -2px 0 #001a14, -2px 2px 0 #001a14, 2px 2px 0 #001a14, 0 0 12px #00ffa3;
+  pointer-events: none;
+  animation: btn-delete-marquee 6s linear infinite, btn-delete-banner-in .3s cubic-bezier(.34, 1.8, .64, 1);
+}
+
+/* Toute la page se dédouble, puis se dédouble encore : les ombres
+   s'enchaînent, donc 4 ombres = 16 copies fantômes de la page */
+html:has(.request-card .btn-dup:hover) main {
+  position: relative;
+  animation:
+    btn-dup-wobble .7s ease-in-out infinite,
+    btn-dup-multiply 3.5s cubic-bezier(.3, 0, .2, 1) forwards;
+}
+
+/* Les blocs ondulent comme des cellules qui se divisent */
+html:has(.request-card .btn-dup:hover) .page-head {
+  animation: btn-dup-cell .4s ease-in-out infinite;
+}
+html:has(.request-card .btn-dup:hover) .page-head h1 {
+  animation: btn-dup-echo 3s steps(6) forwards;
+}
+html:has(.request-card .btn-dup:hover) .panel:not(:has(.btn-dup:hover)) {
+  animation: btn-dup-cell .5s ease-in-out infinite reverse, btn-dup-stack 3s ease-out 1s forwards;
+}
+html:has(.request-card .btn-dup:hover) .panel-head,
+html:has(.request-card .btn-dup:hover) .filter,
+html:has(.request-card .btn-dup:hover) .sort-order {
+  animation: btn-dup-cell .35s ease-in-out infinite;
+}
+html:has(.request-card .btn-dup:hover) .filter { animation-direction: reverse; }
+
+/* Les autres demandes s'empilent en copies de plus en plus nombreuses */
+.request-list:has(.btn-dup:hover) > li:not(:has(.btn-dup:hover)) {
+  position: relative;
+  z-index: 1;
+  background: var(--paper);
+  animation: btn-dup-cell .45s ease-in-out infinite, btn-dup-pile 3.5s steps(5) .5s forwards;
+}
+.request-list:has(.btn-dup:hover) > li:nth-child(even):not(:has(.btn-dup:hover)) {
+  animation-direction: reverse, normal;
+}
+
+/* La carte ciblée : passée au scanner de clonage */
+.request-card:has(.btn-dup:hover) {
+  z-index: 2;
+  background: #00201a;
+  color: #c8ffe9;
+  box-shadow:
+    0 0 0 2px #00ffa3,
+    0 0 30px 6px rgba(0, 255, 163, .6),
+    12px 12px 0 -2px rgba(0, 255, 163, .35),
+    24px 24px 0 -4px rgba(0, 194, 255, .25),
+    36px 36px 0 -6px rgba(124, 255, 0, .18);
+}
+.request-card:has(.btn-dup:hover)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  pointer-events: none;
+  background: #7cff00;
+  box-shadow: 0 0 12px 4px #7cff00, 0 0 40px 10px rgba(0, 255, 163, .6);
+  animation: btn-dup-scan 1.1s ease-in-out infinite alternate;
+}
+.request-card:has(.btn-dup:hover)::after {
+  content: "SUJET EN COURS DE CLONAGE";
+  position: absolute;
+  top: 6px;
+  right: 30px;
+  padding: 1px 6px;
+  background: #00ffa3;
+  color: #001a14;
+  font: 900 .62rem/1.4 ui-monospace, Consolas, monospace;
+  letter-spacing: .2em;
+  pointer-events: none;
+  animation: btn-delete-blink .4s steps(1) infinite;
+}
+.request-card:has(.btn-dup:hover) h3 {
+  color: #fff;
+  animation: btn-dup-echo 2s steps(5) infinite;
+}
+.request-card:has(.btn-dup:hover) .ticket-id {
+  text-shadow: 10px 0 #00ffa3, 20px 0 #00c2ff, 30px 0 #7cff00;
+}
+
+/* Clic : flash vert sur tout l'écran */
+html:has(.request-card .btn-dup:active)::after {
+  animation: none;
+  opacity: 1;
+  background: radial-gradient(circle at center, #fff 0%, #e0fff4 35%, #00ffa3 60%, rgba(0, 120, 90, .85) 100%);
+  mix-blend-mode: normal;
+}
+
+/* ---------- Keyframes clonage ---------- */
+@keyframes btn-dup-mitosis {
+  0%, 40%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.2), 0 6px 16px -6px rgba(0,255,163,.8), 0 0 0 0 rgba(0,255,163,.5); }
+  10% { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.2), 0 6px 22px -4px rgba(0,255,163,.9), 0 0 0 5px rgba(0,255,163,.25); }
+  25% { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.2), 0 6px 22px -4px rgba(0,255,163,.9), 0 0 0 9px rgba(0,255,163,0); }
+}
+@keyframes btn-dup-twitch {
+  0%, 90%, 100% { translate: 0 0; filter: none; }
+  91% { translate: 4px 0; filter: drop-shadow(-12px 0 0 rgba(0,255,163,.7)) drop-shadow(-24px 0 0 rgba(0,194,255,.5)); }
+  93% { translate: -3px 0; filter: drop-shadow(12px 0 0 rgba(0,255,163,.7)) drop-shadow(24px 0 0 rgba(0,194,255,.5)); }
+  95% { translate: 0 0; filter: none; }
+}
+@keyframes btn-dup-warn {
+  0%   { transform: translate(-50%, 0) scale(1) rotate(4deg); }
+  100% { transform: translate(-50%, -2px) scale(1.06) rotate(-3deg); }
+}
+@keyframes btn-dup-messages {
+  0%   { content: "\2623  CLONAGE INSTABLE  \2623"; }
+  25%  { content: "COPIE 1\2026  2\2026  4\2026  8\2026"; }
+  50%  { content: "IMPOSSIBLE \00C0  ARR\00CA TER"; }
+  75%  { content: "\2623  ILS SONT PARTOUT  \2623"; }
+}
+@keyframes btn-dup-clone-a {
+  from { transform: translate(0, 0) scale(1); opacity: .9; }
+  to   { transform: translate(-70px, -26px) scale(1.15) rotate(-8deg); opacity: 0; }
+}
+@keyframes btn-dup-clone-b {
+  from { transform: translate(0, 0) scale(1); opacity: .9; }
+  to   { transform: translate(70px, 26px) scale(1.15) rotate(8deg); opacity: 0; }
+}
+@keyframes btn-dup-jelly {
+  0%, 100% { scale: 1 1; }
+  30% { scale: 1.12 .88; }
+  50% { scale: .9 1.1; }
+  70% { scale: 1.05 .96; }
+}
+@keyframes btn-dup-glow {
+  from { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 4px rgba(124,255,0,.2), 0 0 30px rgba(0,255,163,.6), 0 0 60px rgba(0,194,255,.3); }
+  to   { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 7px rgba(124,255,0,.35), 0 0 50px rgba(0,255,163,.9), 0 0 100px rgba(0,194,255,.55); }
+}
+@keyframes btn-dup-split-back {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(3px, 3px); }
+}
+@keyframes btn-dup-split-front {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(-3px, -3px); }
+}
+@keyframes btn-dup-text-echo {
+  0%   { text-shadow: 0 1px 0 rgba(255,255,255,.45); }
+  25%  { text-shadow: 6px 0 rgba(0,40,30,.45); }
+  50%  { text-shadow: 6px 0 rgba(0,40,30,.45), -6px 0 rgba(0,40,30,.35); }
+  75%  { text-shadow: 6px 0 rgba(0,40,30,.45), -6px 0 rgba(0,40,30,.35), 0 -6px rgba(0,40,30,.25), 0 6px rgba(0,40,30,.25); }
+}
+@keyframes btn-dup-ghost-a {
+  0%   { transform: translate(0, -5px); clip-path: inset(0 0 55% 0); }
+  100% { transform: translate(3px, -9px); clip-path: inset(30% 0 30% 0); }
+}
+@keyframes btn-dup-ghost-b {
+  0%   { transform: translate(0, 5px); clip-path: inset(50% 0 0 0); }
+  100% { transform: translate(-3px, 9px); clip-path: inset(20% 0 40% 0); }
+}
+@keyframes btn-dup-grid {
+  to { background-position: 40px 40px, 40px 40px, 0 0; }
+}
+@keyframes btn-dup-rain {
+  from { background-position: 0 0, 9px 60px, 17px 30px; }
+  to   { background-position: 0 170px, 9px 290px, 17px 340px; }
+}
+@keyframes btn-dup-countdown {
+  0%   { content: "\00D7 2"; font-size: 40vw; }
+  20%  { content: "\00D7 4"; font-size: 40vw; }
+  40%  { content: "\00D7 8"; font-size: 40vw; }
+  60%  { content: "\00D7 \221E"; font-size: 40vw; }
+  80%, 100% { content: "ILS SONT PARTOUT"; font-size: 12vw; }
+}
+@keyframes btn-dup-wobble {
+  0%, 100% { transform: skew(0deg, 0deg) scale(1); }
+  25% { transform: skew(.6deg, -.3deg) scale(1.006, .996); }
+  50% { transform: skew(-.6deg, .3deg) scale(.996, 1.006); }
+  75% { transform: skew(.3deg, .2deg) scale(1.003, .998); }
+}
+@keyframes btn-dup-multiply {
+  0% {
+    filter:
+      drop-shadow(0 0 0 rgba(0, 255, 163, 0))
+      drop-shadow(0 0 0 rgba(0, 194, 255, 0))
+      drop-shadow(0 0 0 rgba(124, 255, 0, 0))
+      drop-shadow(0 0 0 rgba(0, 255, 163, 0));
+  }
+  100% {
+    filter:
+      drop-shadow(70px 0 0 rgba(0, 255, 163, .3))
+      drop-shadow(-140px 0 0 rgba(0, 194, 255, .25))
+      drop-shadow(0 110px 0 rgba(124, 255, 0, .22))
+      drop-shadow(0 -220px 0 rgba(0, 255, 163, .18));
+  }
+}
+@keyframes btn-dup-cell {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  50% { transform: scale(1.02, .98) skewX(-1.2deg); }
+}
+@keyframes btn-dup-echo {
+  0%   { text-shadow: none; }
+  20%  { text-shadow: 8px 6px 0 rgba(0,255,163,.6); }
+  40%  { text-shadow: 8px 6px 0 rgba(0,255,163,.6), -8px 12px 0 rgba(0,194,255,.5); }
+  60%  { text-shadow: 8px 6px 0 rgba(0,255,163,.6), -8px 12px 0 rgba(0,194,255,.5), 16px 18px 0 rgba(124,255,0,.45); }
+  80%  { text-shadow: 8px 6px 0 rgba(0,255,163,.6), -8px 12px 0 rgba(0,194,255,.5), 16px 18px 0 rgba(124,255,0,.45), -16px 24px 0 rgba(0,255,163,.35); }
+  100% { text-shadow: 8px 6px 0 rgba(0,255,163,.6), -8px 12px 0 rgba(0,194,255,.5), 16px 18px 0 rgba(124,255,0,.45), -16px 24px 0 rgba(0,255,163,.35), 24px 30px 0 rgba(0,194,255,.3); }
+}
+@keyframes btn-dup-stack {
+  to {
+    box-shadow:
+      14px 14px 0 rgba(0, 255, 163, .35),
+      28px 28px 0 rgba(0, 194, 255, .28),
+      42px 42px 0 rgba(124, 255, 0, .22),
+      56px 56px 0 rgba(0, 255, 163, .16),
+      70px 70px 0 rgba(0, 194, 255, .1);
+  }
+}
+@keyframes btn-dup-pile {
+  0%   { box-shadow: none; }
+  20%  { box-shadow: 0 6px 0 -1px #c8ffe9; }
+  40%  { box-shadow: 0 6px 0 -1px #c8ffe9, 0 12px 0 -2px #7dffd0; }
+  60%  { box-shadow: 0 6px 0 -1px #c8ffe9, 0 12px 0 -2px #7dffd0, 0 18px 0 -3px #00ffa3; }
+  80%  { box-shadow: 0 6px 0 -1px #c8ffe9, 0 12px 0 -2px #7dffd0, 0 18px 0 -3px #00ffa3, 0 24px 0 -4px #00c2ff; }
+  100% { box-shadow: 0 6px 0 -1px #c8ffe9, 0 12px 0 -2px #7dffd0, 0 18px 0 -3px #00ffa3, 0 24px 0 -4px #00c2ff, 0 30px 0 -5px #7cff00; }
+}
+@keyframes btn-dup-scan {
+  from { top: 0; }
+  to   { top: calc(100% - 3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .request-card .btn-dup,
+  .request-card .btn-dup::before,
+  .btn-dup__fx::after,
+  .btn-dup__clones::before,
+  .btn-dup__clones::after,
+  .btn-dup__icon,
+  .btn-dup__back,
+  .btn-dup__front,
+  .btn-dup__label,
+  .btn-dup__label::before,
+  .btn-dup__label::after,
+  html:has(.request-card .btn-dup:hover),
+  html:has(.request-card .btn-dup:hover)::before,
+  html:has(.request-card .btn-dup:hover) body::before,
+  html:has(.request-card .btn-dup:hover) main,
+  html:has(.request-card .btn-dup:hover) .page-head,
+  html:has(.request-card .btn-dup:hover) .page-head h1,
+  html:has(.request-card .btn-dup:hover) .panel,
+  html:has(.request-card .btn-dup:hover) .panel-head,
+  html:has(.request-card .btn-dup:hover) .filter,
+  html:has(.request-card .btn-dup:hover) .sort-order,
+  .request-list:has(.btn-dup:hover) > li,
+  .request-card:has(.btn-dup:hover)::before,
+  .request-card:has(.btn-dup:hover)::after,
+  .request-card:has(.btn-dup:hover) h3 { animation: none !important; transition: none !important; }
+  html:has(.request-card .btn-dup:hover)::after { display: none; }
+}
+@media (max-width: 480px) {
+  .request-card .btn-dup { justify-content: center; }
+}

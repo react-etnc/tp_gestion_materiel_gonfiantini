@@ -1,17 +1,19 @@
 import RequestCard from "./components/RequestCard.tsx";
-import {initialRequests, type RequestStatus, type TypesSortRequest} from "./data/requests.ts";
+import {type MaterialRequest, type RequestStatus, type TypesSortRequest} from "./data/requests.ts";
 import "./styles/style.css"
 import AddNewRequest from "./components/AddNewRequest.tsx";
-import {useState} from "react";
+import {useEffect, useState} from "react";
+import {loadRequests, saveRequests} from "./data/storage.ts";
 
 function App() {
-    const [requests, setRequests] = useState(initialRequests);
+    const [requests, setRequests] = useState(loadRequests);
+    const [canSave, setCanSave] = useState(true);
     const [pendingOnly, setPendingOnly] = useState(false);
 
     // Fonction permettant d'ajouter une requête avec le nom de l'item
     function handleAddRequestItem(item: string) {
         setRequests(prevRequests =>
-            [...prevRequests, {id: prevRequests.length + 1, item, status: 'pending'},]);
+            [...prevRequests, {id: Math.max(0, ...prevRequests.map(r => r.id)) + 1, item, status: 'pending'},]);
     }
 
     function handleMarkStatus(id: number, status: RequestStatus) {
@@ -45,10 +47,27 @@ function App() {
         }
     }
 
+    function handleDelete(id: number) {
+        const newListRequest = requests.filter((material) => material.id !== id);
+        setRequests(newListRequest);
+    }
+
+    function handleDuplicate(id: number) {
+        const findRequest = requests.find((material) => material.id === id);
+        if (!findRequest) return;
+        const copy: MaterialRequest = {id: Math.max(0, ...requests.map(r => r.id)) + 1, item: findRequest.item, status: 'pending'};
+        setRequests([...requests, copy]);
+
+    }
+
     // Tableau des requêtes avec le filtre
     const visibleRequests = pendingOnly
         ? requests.filter(request => request.status === 'pending') // Filtre appliqué
         : requests; // Sans filtre
+
+    useEffect(() => {
+        saveRequests(requests, setCanSave)
+    }, [requests])
 
     return (
         <>
@@ -63,6 +82,11 @@ function App() {
                             <h2>Registre des demandes</h2>
                             <p>{countPendingRequest()} en attentes</p>
                         </div>
+                        {!canSave && (
+                            <p className="storage-warning" role="alert">
+                                Sauvegarde indisponible : les demandes ne seront pas retrouvées au rechargement.
+                            </p>
+                        )}
                         <div className="filter">
                             <label>En attente uniquement</label>
                             <input type="checkbox"
@@ -81,7 +105,8 @@ function App() {
                         <ul className="request-list">
                             {visibleRequests.map((material) => (
                                 <li key={material.id}>
-                                    <RequestCard material={material} handleMarkStatus={handleMarkStatus}/>
+                                    <RequestCard material={material} handleMarkStatus={handleMarkStatus}
+                                                 handleDelete={handleDelete} handleDuplicate={handleDuplicate}/>
                                 </li>
                             ))}
                         </ul>
